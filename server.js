@@ -52,7 +52,7 @@ app.post('/analytics', function (req, res){
 			});
 		}
 		else{
-			obj = JSON.parse(JSON.stringify(results));
+			const obj = JSON.parse(JSON.stringify(results));
 			obj.forEach(function(element){
 				count=element.count;
 				console.log(count);
@@ -87,7 +87,7 @@ app.post('/analytics', function (req, res){
 			});
 		}
 		else{
-			song_obj = JSON.parse(stringify(results));
+			const song_obj = JSON.parse(stringify(results));
 			song_obj.forEach(function(element){
 				song_count=element.count;
 				song_count=song_count+1;
