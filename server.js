@@ -38,6 +38,21 @@ app.post('/analytics', function (req, res){
 
 	var someVar;
 
+	// Input Validation
+	if (!user_id || !song_id || !session_id) {
+    return res.status(400).send({
+        error: true,
+        message: "Missing required parameters"
+    	});
+	}
+
+	if (!Number.isInteger(user_id) || !Number.isInteger(song_id)) {
+    return res.status(400).send({
+        error: true,
+        message: "Invalid parameter types"
+    });
+	}
+
 	let query = dbConn.query('SELECT count FROM analytics where user_id = ? and song_id = ?', [user_id, song_id], function(error, results, fields){
 		if(error) throw error;
 		console.log(results);
