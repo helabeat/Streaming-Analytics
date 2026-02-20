@@ -4,7 +4,7 @@ var bodyParser = require('body-parser');
 var mysql = require('mysql');
 const dateTime = require('date-time');
 
-app.use(bodyParser.json());
+app.use(express.json());
 app.use(bodyParser.urlencoded({
 	extented: true
 }));
