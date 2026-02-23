@@ -8,6 +8,15 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({
 	extented: true
 }));
+
+app.use((err, req, res, next) => {
+    console.error(err);
+    res.status(500).json({
+        error: true,
+        message: "Internal server error"
+    });
+});
+
 //connection configuration
 var dbConn = mysql.createConnection({
 	host: 'localhost',
@@ -39,7 +48,7 @@ app.post('/analytics', function (req, res){
 	var someVar;
 
 	let query = dbConn.query('SELECT count FROM analytics where user_id = ? and song_id = ?', [user_id, song_id], function(error, results, fields){
-		if(error) throw error;
+		if (error) return next(error);
 		console.log(results);
 		let size = results.length;
 		if(size == 0){
@@ -47,7 +56,7 @@ app.post('/analytics', function (req, res){
 			return res.status(400).send({ error:true, message: 'Please provide data' });
 			}
 			dbConn.query("INSERT INTO analytics SET ? ", { user_id:user_id, song_id:song_id, count:count, last_date:date }, function(error, results, fields){
-				if(error) throw error;
+				if (error) return next(error);
 				return res.send({ error:false, data: results, message: 'created successfully'});
 			});
 		}
@@ -59,7 +68,7 @@ app.post('/analytics', function (req, res){
 				count = count +1;
 				console.log(count);
 				dbConn.query("UPDATE analytics SET count = ?, last_date = ? where user_id = ? and song_id = ?",[count,date,user_id,song_id], function (error, results, fields){
-					if (error) throw error;
+					if (error) return next(error);
 					return res.send({ error: false, data: results, message: 'updated successfully.'});
 				});
 			});
@@ -70,19 +79,19 @@ app.post('/analytics', function (req, res){
 	//console.log(day);
 
 	dbConn.query("INSERT INTO user_analytics SET ? ", {user_id:user_id, song_id:song_id, time:time, day:day }, function(error, results, fields){
-		if(error) throw error;
+		if (error) return next(error);
 		//return res.send({ error:false, data: results, message: 'inserted successfully'});
 	});
 
 	let song_count = 1;
 
 	let query1 = dbConn.query("SELECT count from songs where song_id = ?", song_id, function(error, results, fields){
-		if(error) throw error;
+		if (error) return next(error);
 
 		let len = results.lenght;
 		if(len==0){
 			dbConn.query("INSERT INTO songs SET ?", {song_id:song_id, count:song_count, last_date:date}, function(error, results, fields){
-				if(error) throw error;
+				if (error) return next(error);
 
 			});
 		}
@@ -92,14 +101,14 @@ app.post('/analytics', function (req, res){
 				song_count=element.count;
 				song_count=song_count+1;
 				dbConn.query("UPDATE songs SET count=?, last_date=? where song_id=?", [song_count, date, song_id], function(error, results, fields){
-					if(error) throw error;
+					if (error) return next(error);
 				});
 			});
 		}
 	});
 
 	dbConn.query("INSERT INTO session_data SET ? ", { session_id:session_id, item_id:song_id, time:time }, function(error, results, fields){
-		if(error) throw error;
+		if (error) return next(error);
 		//return res.send({ error:false, data: results, message: 'inserted successfully'});
 	});
 
